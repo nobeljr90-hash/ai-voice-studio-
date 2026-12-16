@@ -1,0 +1,207 @@
+html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Voice Studio — Bangla & English Text to Speech</title>
+<meta name="description" content="Free Bangla and English text to speech. Lekha theke voice banan, nijer voice record korun. Tomar voice sudhu tomar kachei thakbe.">
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --text:#1a1d29; --muted:#6b7280;
+    --accent:#6d28d9; --accent2:#9333ea; --border:#e5e7eb;
+  }
+  body.dark{
+    --bg:#12141d; --card:#1c1f2b; --text:#f3f4f6; --muted:#9ca3af; --border:#2b2f3f;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh;}
+  header{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; padding:22px 16px; text-align:center; position:relative;}
+  header h1{font-size:26px; letter-spacing:.3px;}
+  header p{opacity:.9; font-size:14px; margin-top:4px;}
+  #themeBtn{position:absolute; right:14px; top:14px; background:rgba(255,255,255,.2); border:none; color:#fff; border-radius:20px; padding:6px 14px; cursor:pointer; font-size:13px;}
+  main{max-width:720px; margin:0 auto; padding:16px;}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:16px; box-shadow:0 2px 10px rgba(0,0,0,.05);}
+  .card h2{font-size:18px; margin-bottom:12px;}
+  textarea{width:100%; min-height:110px; border:1px solid var(--border); border-radius:12px; padding:12px; font-size:16px; background:var(--bg); color:var(--text); resize:vertical;}
+  .row{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;}
+  .row > div{flex:1; min-width:140px;}
+  label{font-size:13px; color:var(--muted); display:block; margin-bottom:5px;}
+  select{width:100%; padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); font-size:15px;}
+  input[type=range]{width:100%; accent-color:var(--accent);}
+  .btns{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;}
+  button.act{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none; border-radius:12px; padding:12px 20px; font-size:15px; cursor:pointer; flex:1; min-width:110px;}
+  button.act.secondary{background:var(--bg); color:var(--text); border:1px solid var(--border);}
+  button.act:disabled{opacity:.5; cursor:not-allowed;}
+  .note{font-size:13px; color:var(--muted); margin-top:12px; line-height:1.5;}
+  audio{width:100%; margin-top:14px;}
+  .count{text-align:right; font-size:12px; color:var(--muted); margin-top:4px;}
+  footer{text-align:center; color:var(--muted); font-size:13px; padding:18px 16px 30px; line-height:1.6;}
+</style>
+</head>
+<body>
+<header>
+  <button id="themeBtn" onclick="document.body.classList.toggle('dark')">🌙 Dark</button>
+  <h1>🎙️ AI Voice Studio</h1>
+  <p>Bangla &amp; English Text to Speech — Free</p>
+</header>
+<main>
+  <section class="card">
+    <h2>✍️ Lekha theke Voice (Text to Speech)</h2>
+    <textarea id="text" placeholder="Ekhane Bangla ba English lekha likhun..."></textarea>
+    <div class="count"><span id="charCount">0</span> characters</div>
+    <div class="row">
+      <div>
+        <label>Bhasha (Language)</label>
+        <select id="lang">
+          <option value="bn">বাংলা (Bangla)</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div>
+        <label>Voice</label>
+        <select id="voice"></select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>Speed: <span id="speedVal">1.0</span>x</label>
+        <input type="range" id="speed" min="0.5" max="2" step="0.1" value="1">
+      </div>
+      <div>
+        <label>Pitch: <span id="pitchVal">1.0</span></label>
+        <input type="range" id="pitch" min="0.5" max="2" step="0.1" value="1">
+      </div>
+    </div>
+    <div class="btns">
+      <button class="act" id="speakBtn">▶️ Shunun (Play)</button>
+      <button class="act secondary" id="pauseBtn">⏸️ Pause</button>
+      <button class="act secondary" id="stopBtn">⏹️ Stop</button>
+    </div>
+    <p class="note">Lekha theke banano voice sudhu shona jabe, download hobe na. Voice apnar phone/computer-er nijer voice diyei hobe, tai phone onujayi alada hote pare.</p>
+  </section>
+
+  <section class="card">
+    <h2>🎤 Nijer Voice Record</h2>
+    <div class="btns">
+      <button class="act" id="recBtn">🔴 Record Shuru</button>
+      <button class="act secondary" id="recStopBtn" disabled>⏹️ Record Bondho</button>
+    </div>
+    <audio id="player" controls style="display:none"></audio>
+    <div class="btns">
+      <button class="act secondary" id="dlBtn" disabled>⬇️ Nijer Voice Download</button>
+    </div>
+    <p class="note">🔒 Tomar record kora voice sudhu tomar phone-ei thakbe. Keu onner voice use ba download korte parbe na, ar tomar voice-o keu nite parbe na.</p>
+  </section>
+</main>
+<footer>
+  AI Voice Studio — Bangla &amp; English voice, free.<br>
+  Tomar voice sudhu tomar.
+</footer>
+
+<script>
+const textEl = document.getElementById('text');
+const langEl = document.getElementById('lang');
+const voiceEl = document.getElementById('voice');
+const speedEl = document.getElementById('speed');
+const pitchEl = document.getElementById('pitch');
+
+textEl.addEventListener('input', () => {
+  document.getElementById('charCount').textContent = textEl.value.length;
+});
+speedEl.addEventListener('input', () => document.getElementById('speedVal').textContent = Number(speedEl.value).toFixed(1));
+pitchEl.addEventListener('input', () => document.getElementById('pitchVal').textContent = Number(pitchEl.value).toFixed(1));
+
+let voices = [];
+function loadVoices(){
+  voices = speechSynthesis.getVoices();
+  fillVoices();
+}
+function fillVoices(){
+  const lang = langEl.value;
+  const filtered = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith(lang));
+  const list = filtered.length ? filtered : voices;
+  voiceEl.innerHTML = '';
+  list.forEach((v, i) => {
+    const o = document.createElement('option');
+    o.value = voices.indexOf(v);
+    o.textContent = v.name + ' (' + v.lang + ')';
+    voiceEl.appendChild(o);
+  });
+  if (!list.length){
+    const o = document.createElement('option');
+    o.textContent = 'Default voice';
+    voiceEl.appendChild(o);
+  }
+}
+langEl.addEventListener('change', fillVoices);
+if ('speechSynthesis' in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+document.getElementById('speakBtn').addEventListener('click', () => {
+  const t = textEl.value.trim();
+  if (!t){ alert('Age kichu likhun.'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = langEl.value === 'bn' ? 'bn-BD' : 'en-US';
+  const v = voices[Number(voiceEl.value)];
+  if (v) u.voice = v;
+  u.rate = Number(speedEl.value);
+  u.pitch = Number(pitchEl.value);
+  speechSynthesis.speak(u);
+});
+document.getElementById('pauseBtn').addEventListener('click', () => {
+  if (speechSynthesis.paused) speechSynthesis.resume();
+  else speechSynthesis.pause();
+});
+document.getElementById('stopBtn').addEventListener('click', () => speechSynthesis.cancel());
+
+// Nijer voice record — sudhu nijer phone-e thake
+let mediaRecorder = null, chunks = [], recUrl = null;
+const recBtn = document.getElementById('recBtn');
+const recStopBtn = document.getElementById('recStopBtn');
+const player = document.getElementById('player');
+const dlBtn = document.getElementById('dlBtn');
+
+recBtn.addEventListener('click', async () => {
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRecorder = new MediaRecorder(stream);
+    chunks = [];
+    mediaRecorder.ondataavailable = e => chunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(chunks, {type: mediaRecorder.mimeType || 'audio/webm'});
+      if (recUrl) URL.revokeObjectURL(recUrl);
+      recUrl = URL.createObjectURL(blob);
+      player.src = recUrl;
+      player.style.display = 'block';
+      dlBtn.disabled = false;
+      stream.getTracks().forEach(t => t.stop());
+    };
+    mediaRecorder.start();
+    recBtn.disabled = true;
+    recStopBtn.disabled = false;
+    recBtn.textContent = '🔴 Recording cholche...';
+  }catch(e){
+    alert('Microphone-er permission lagbe record korte.');
+  }
+});
+recStopBtn.addEventListener('click', () => {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  recBtn.disabled = false;
+  recStopBtn.disabled = true;
+  recBtn.textContent = '🔴 Record Shuru';
+});
+dlBtn.addEventListener('click', () => {
+  if (!recUrl) return;
+  const a = document.createElement('a');
+  a.href = recUrl;
+  a.download = 'amar-voice.webm';
+  a.click();
+});
+</script>
+</body>
+  </html>
+  
